@@ -61,6 +61,19 @@ pub async fn open_repair_window(handle: tauri::AppHandle) -> Result<(), String> 
     Ok(())
 }
 
+/// Opens the game install folder in the default file explorer
+#[tauri::command]
+pub async fn open_game_folder(game_path: String) -> Result<(), String> {
+    let path = game_path.trim().trim_matches('"');
+    if path.is_empty() {
+        return Err("Game path is not set".to_string());
+    }
+    if !std::path::Path::new(path).is_dir() {
+        return Err(format!("Game folder does not exist: {path}"));
+    }
+    open::that(path).map_err(|err| format!("Failed to open game folder ({path}): {err}"))
+}
+
 /// Closes all windows and exits application
 #[tauri::command]
 pub async fn close_application<R: tauri::Runtime>(app: tauri::AppHandle<R>) -> Result<(), String> {

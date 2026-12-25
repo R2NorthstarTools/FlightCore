@@ -235,29 +235,13 @@ pub fn launch_northstar_steam(game_install: GameInstall) -> Result<String, Strin
         return Err("Titanfall2 was not installed via Steam".to_string());
     }
 
-    match steamlocate::SteamDir::locate() {
-        Ok(steamdir) => {
-            if get_host_os() != "windows" {
-                match steamdir.compat_tool_mapping() {
-                    Ok(map) => match map.get(&thermite::TITANFALL2_STEAM_ID) {
-                        Some(_) => {}
-                        None => {
-                            return Err(
-                                "Titanfall2 was not configured to use a compatibility tool"
-                                    .to_string(),
-                            );
-                        }
-                    },
-                    Err(_) => {
-                        return Err("Could not get compatibility tool mapping".to_string());
-                    }
-                }
-            }
-        }
-        Err(_) => {
-            return Err("Couldn't access Titanfall2 directory".to_string());
-        }
-    }
+    // NOTE: no compatibility-tool pre-check here. Steam resolves the tool itself
+    // when launching via `steam://run/...`, in order: per-game override
+    // (`CompatToolMapping/<appid>` in config.vdf), then the global default
+    // (`CompatToolMapping/0`), then its built-in default (Proton). The previous
+    // check only looked for a per-game entry via steamlocate, which also fails
+    // parsing entirely when `CompatToolMapping` is absent, so it blocked
+    // launches that Steam would have run fine through the default tool.
 
     // Switch to Titanfall2 directory to set everything up
     if std::env::set_current_dir(game_install.game_path).is_err() {

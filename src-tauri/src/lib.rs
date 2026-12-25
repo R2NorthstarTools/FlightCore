@@ -149,6 +149,7 @@ pub fn run() {
             util::get_server_player_count,
             util::is_debug_mode,
             util::kill_northstar,
+            util::open_game_folder,
             util::open_repair_window,
         ])
         .run(tauri::generate_context!());
