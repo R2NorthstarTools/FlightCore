@@ -152,7 +152,6 @@ const persistentStore = await load('flight-core-settings.json', {
     autoSave: false,
     defaults: {}
 });
-import { openPath } from '@tauri-apps/plugin-opener';
 import { i18n } from '../main';
 import { ElMessageBox } from 'element-plus'
 
@@ -261,8 +260,15 @@ export default defineComponent({
                 return;
             }
 
-            // Opens the folder in default file explorer application
-            await openPath(`${this.$store.state.game_install.game_path}`);
+            // Opens the folder in default file explorer application.
+            // Done in the backend (via the `open` crate) rather than the
+            // opener plugin, whose `/**` capability scope silently rejects
+            // e.g. Windows paths like `C:\...`, making the button a no-op.
+            await invoke("open_game_folder", {
+                gamePath: this.$store.state.game_install.game_path,
+            }).catch((error) => {
+                showErrorNotification(error);
+            });
         },
         async switchProfile(value: string) {
             let store = this.$store;
